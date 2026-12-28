@@ -1,5 +1,9 @@
 # Energy Lab – Nhóm 31
 
+**Website chính:** [energy-nhom31.pages.dev](https://energy-nhom31.pages.dev/) (Cloudflare Pages, triển khai trực tiếp ngày 28/12/2026).
+
+**Dự phòng:** [GitHub Pages](https://darkta2003-png.github.io/energy-nhom31/).
+
 Website dự báo điện năng hộ gia đình bằng XGBoost ở các tầm 1, 3, 6 và 24 giờ. Suy luận trực tiếp bằng JavaScript từ cây đã huấn luyện; dữ liệu đầu vào UCI hoặc CSV theo giờ. Không cần backend Python khi triển khai web tĩnh.
 
 - `index.html`: giao diện và biểu đồ.
