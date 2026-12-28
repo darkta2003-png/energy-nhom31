@@ -14,3 +14,11 @@ Website dự báo điện năng hộ gia đình bằng XGBoost ở các tầm 1,
 Chạy cục bộ: mở `index.html` hoặc phục vụ thư mục bằng `python -m http.server 8000`. Nguồn dữ liệu: [UCI Individual Household Electric Power Consumption](https://doi.org/10.24432/C58K54).
 
 Đây là bản web công khai, không gồm hồ sơ cá nhân và báo cáo riêng của nhóm.
+
+## Tài khoản hộ gia đình (28/12/2026)
+
+- `household.js`: đăng ký, đăng nhập, nhập CSV/điện năng theo giờ, thống kê, ước tính và lịch sử dự báo.
+- `backend/worker.mjs`: API Cloudflare Workers, D1 binding `DB`. API đã triển khai tại https://energy-nhom31-api.darkta2003.workers.dev/health.
+- `backend/test_worker.mjs`: kiểm thử SQLite cục bộ bằng Node.js 24 (`node backend/test_worker.mjs`).
+- Frontend chỉ cho các origin Cloudflare Pages và GitHub Pages đã cấu hình; cần thêm origin khi triển khai nơi khác. Không có khóa API hay dữ liệu tài khoản trong repo.
+- Đã kiểm thử đăng ký, nhập 168 bản ghi UCI, chạy 4 tầm và đăng nhập lại trên Cloudflare. Đây là bản học tập; chưa tích hợp công tơ, khôi phục mật khẩu hoặc kiểm định mô hình trên hộ mới. Đơn giá do người dùng tự cài, không phải hóa đơn EVN.
