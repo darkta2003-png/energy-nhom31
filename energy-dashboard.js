@@ -33,8 +33,25 @@ table('splitRows',DATA.splits.map(r=>tr([r.horizon+' giờ',whole(r.train),whole
 table('selectedTable',selected.map(r=>tr([r.horizon+' giờ',r.model,fmt(DATA.selection.find(q=>q.horizon===r.horizon).cv_mae),fmt(r.MAE),fmt(r.RMSE),fmt(r.MAPE,2)])));
 table('ablationTable',[1,3,6,24].map(h=>{const b=DATA.metrics.find(r=>r.horizon===h&&r.model==='XGBoost'),a=DATA.metrics.find(r=>r.horizon===h&&r.model==='XGBoost + đặc trưng');return tr([h+' giờ',fmt(b.MAE),fmt(a.MAE),fmt((b.MAE-a.MAE)/b.MAE*100,2)+'%'])}));
 table('paramsTable',DATA.params.map(r=>tr([r.horizon+' giờ',r.model__n_estimators,r.model__max_depth,r.model__learning_rate,r.model__subsample,fmt(r.search_mae)])));
-function renderModels(){const h=+$('modelH').value,m=$('modelMetric').value, rows=DATA.metrics.filter(r=>r.horizon===h).sort((a,b)=>a[m]-b[m]);$('comparisonTitle').textContent=m+' · dự báo '+h+' giờ '+(m==='MAPE'?'(%)':'(kWh)');const mx=Math.max(...rows.map(r=>r[m]));$('modelBars').innerHTML=rows.map(r=>'<div class="bar-row '+(r.selected?'selected':'')+'"><span>'+r.model+'</span><div class="bar-bg"><div class="bar-fill" style="width:'+r[m]/mx*100+'%"></div></div><b>'+fmt(r[m],m==='MAPE'?2:3)+'</b></div>').join('');table('modelTable',rows.map(r=>tr([r.model,fmt(r.MAE),fmt(r.RMSE),fmt(r.MAPE,2),r.selected?'<span class="pill">Được chọn</span>':'—'],r.selected?'chosen':'')))}
-$('modelH').onchange=renderModels;$('modelMetric').onchange=renderModels;renderModels();
+const isBaseline=r=>['Naive','Seasonal Naive'].includes(r.model);
+function plotMax(n){const raw=n/4,pow=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(x=>x*pow>=raw)*pow;return step*4}
+function modelAxis(max,metric){return '<div class="model-axis"><span></span><div class="ticks">'+Array.from({length:5},(_,i)=>'<span>'+fmt(max*i/4,metric==='MAPE'?0:2)+'</span>').join('')+'</div><span></span></div>'}
+function renderModels(){
+ const h=+$('modelH').value,m=$('modelMetric').value, rows=DATA.metrics.filter(r=>r.horizon===h).sort((a,b)=>a[m]-b[m]),unit=m==='MAPE'?'%':'kWh', decimals=m==='MAPE'?2:3;
+ const best=rows[0],choice=rows.find(r=>r.selected),base=rows.find(isBaseline),max=plotMax(Math.max(...rows.map(r=>r[m])));
+ $('comparisonTitle').textContent=m+' · dự báo '+h+' giờ ('+unit+')';
+ for(const [key,r] of [['Best',best],['Selected',choice],['Baseline',base]]){$('model'+key).textContent=r.model;$('model'+key+'Value').textContent=fmt(r[m],decimals)+' '+unit}
+ $('modelBars').innerHTML=rows.map(r=>'<div class="model-plot-row"><span class="model-label">'+r.model+(r.selected?'<small>Được chọn</small>':'')+'</span><div class="model-plot-track"><div class="model-plot-bar '+(r.selected?'selected':isBaseline(r)?'baseline':'other')+'" style="width:'+r[m]/max*100+'%" title="'+r.model+': '+fmt(r[m],decimals)+' '+unit+'"></div></div><strong class="model-number">'+fmt(r[m],decimals)+'</strong></div>').join('')+modelAxis(max,m);
+ table('modelTable',rows.map(r=>tr([r.model,fmt(r.MAE),fmt(r.RMSE),fmt(r.MAPE,2),r.selected?'<span class="pill">Được chọn</span>':'—'],r.selected?'chosen':'')));
+}
+function renderGroupCharts(){
+ const hs=[1,3,6,24];
+ const a=hs.map(h=>{let rs=DATA.metrics.filter(r=>r.horizon===h);return {h,one:rs.find(r=>r.selected).MAE,two:Math.min(...rs.filter(isBaseline).map(r=>r.MAE))}});
+ const b=hs.map(h=>{let rs=DATA.metrics.filter(r=>r.horizon===h);return {h,one:rs.find(r=>r.model==='XGBoost').MAE,two:rs.find(r=>r.model==='XGBoost + đặc trưng').MAE}});
+ function group(id,rows,classes){const max=plotMax(Math.max(...rows.flatMap(r=>[r.one,r.two])));$(id).innerHTML=rows.map(r=>'<div class="group-row"><b>'+r.h+'h</b><div class="group-pair">'+[r.one,r.two].map((v,i)=>'<div class="group-line"><div class="group-track"><div class="model-plot-bar '+classes[i]+'" style="width:'+v/max*100+'%"></div></div><strong>'+fmt(v)+'</strong></div>').join('')+'</div></div>').join('')+'<div class="group-axis">'+Array.from({length:5},(_,i)=>'<span>'+fmt(max*i/4,2)+'</span>').join('')+'</div>'}
+ group('horizonBars',a,['selected','baseline']);group('ablationBars',b,['other','selected']);
+}
+$('modelH').onchange=renderModels;$('modelMetric').onchange=renderModels;renderModels();renderGroupCharts();
 const E=EnergyEngine;
 const allHours=new Map();
 for(let i=167;i<ENERGY.values.length;i++){
