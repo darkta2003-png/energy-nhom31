@@ -1,0 +1,8 @@
+# Classify maintained source files for GitHub Linguist.
+*.html linguist-language=HTML linguist-detectable=true -linguist-generated
+*.css linguist-language=CSS linguist-detectable=true -linguist-generated
+*.js linguist-language=JavaScript linguist-detectable=true -linguist-generated
+*.mjs linguist-language=JavaScript linguist-detectable=true -linguist-generated
+
+# Exported XGBoost trees and historical series are generated data, not handwritten JS.
+model-data.js linguist-generated=true -linguist-detectable
