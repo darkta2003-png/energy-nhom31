@@ -6,7 +6,9 @@
 
 Website dự báo điện năng hộ gia đình bằng XGBoost ở các tầm 1, 3, 6 và 24 giờ. Suy luận trực tiếp bằng JavaScript từ cây đã huấn luyện; dữ liệu đầu vào UCI hoặc CSV theo giờ. Không cần backend Python khi triển khai web tĩnh.
 
-- `index.html`: giao diện và biểu đồ.
+- `index.html`: cấu trúc giao diện HTML5.
+- `style.css`: CSS3, bố cục, giao diện responsive, màu sắc và biểu đồ.
+- `app.js`: JavaScript điều hướng, biểu đồ, phân tích và tương tác dự báo.
 - `engine.js`: tạo đặc trưng và suy luận XGBoost.
 - `model-data.js`: các cây, tham số tiền xử lý và chuỗi dữ liệu lịch sử UCI.
 - `sample_upload.csv`: dữ liệu mẫu để thử nhập CSV.
