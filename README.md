@@ -8,7 +8,7 @@ Website dự báo điện năng hộ gia đình bằng XGBoost ở các tầm 1,
 
 - `index.html`: cấu trúc giao diện HTML5.
 - `style.css`: CSS3, bố cục, giao diện responsive, màu sắc và biểu đồ.
-- `app.js`: JavaScript điều hướng, biểu đồ, phân tích và tương tác dự báo.
+- `energy-dashboard.js`: JavaScript điều hướng, biểu đồ, phân tích và tương tác dự báo.
 - `engine.js`: tạo đặc trưng và suy luận XGBoost.
 - `model-data.js`: các cây, tham số tiền xử lý và chuỗi dữ liệu lịch sử UCI.
 - `sample_upload.csv`: dữ liệu mẫu để thử nhập CSV.
